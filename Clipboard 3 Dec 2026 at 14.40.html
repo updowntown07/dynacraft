@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DYNACRAFT // Classroom Supply Drop</title>
+  <style>
+    :root {
+      --bg-dark: #0b0b0e;
+      --card-bg: #141419;
+      --border: #262630;
+      --accent-red: #ff2a4b;
+      --accent-green: #00e676;
+      --accent-gold: #ffbe0b;
+      --discord-blurple: #5865F2;
+      --whatsapp-green: #25D366;
+      --text-main: #f4f4f6;
+      --text-muted: #9a9aa6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(#1f1f27 1px, transparent 1px),
+        radial-gradient(#1f1f27 1px, var(--bg-dark) 1px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      color: var(--text-main);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* Live Event Banner */
+    .event-banner {
+      display: none;
+      background: linear-gradient(90deg, #2b1d05, #1c1507);
+      border: 1px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 6px rgba(255, 190, 11, 0.2); }
+      to { box-shadow: 0 0 16px rgba(255, 190, 11, 0.5); }
+    }
+
+    .event-tag {
+      background: var(--accent-gold);
+      color: #000;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    /* Top Live Stock Ticker */
+    .status-bar {
+      background: #181014;
+      border: 1px solid var(--accent-red);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+
+    .pulse-dot {
+      height: 10px;
+      width: 10px;
+      background-color: var(--accent-green);
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    /* Header (Secret 10-Click Trigger) */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      user-select: none;
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    header h1 span {
+      color: var(--accent-red);
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Progress to 100-Pack Drop */
+    .goal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      background: #09090c;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, var(--accent-red), #ff6b3d);
+      width: 40%;
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    /* Bundle Cards */
+    .bundles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .bundle-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .bundle-card:hover {
+      border-color: #444455;
+      transform: translateY(-2px);
+    }
+
+    .bundle-card.selected {
+      border-color: var(--accent-red);
+      background: #1b1318;
+    }
+
+    .badge {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: var(--accent-red);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .bundle-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bundle-qty {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .bundle-price {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel h2 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-red);
+    }
+
+    /* Friend Pool Box */
+    .pool-box {
+      display: none;
+      background: #10151c;
+      border: 1px solid #26364d;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .split-result {
+      margin-top: 10px;
+      font-weight: bold;
+      color: var(--accent-green);
+      font-size: 0.95rem;
+    }
+
+    /* DynaCraft Crew / Partner Card */
+    .dynacraft-panel {
+      border: 1px solid #3a1822;
+      background: linear-gradient(180deg, #171216 0%, #121216 100%);
+    }
+
+    .perks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .perks-grid { grid-template-columns: 1fr; }
+    }
+
+    .perk-item {
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .perk-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .perk-val {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--accent-green);
+    }
+
+    .perk-val.red { color: var(--accent-red); }
+    .perk-val.gold { color: var(--accent-gold); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #0d0d11;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .checkbox-row input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--accent-red);
+    }
+
+    /* Action Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .btn-grid { grid-template-columns: 1fr; }
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.9; }
+
+    .btn-whatsapp { background: var(--whatsapp-green); color: #071c0e; }
+    .btn-discord-order { background: var(--discord-blurple); color: white; }
+    .btn-admin { background: var(--accent-red); color: white; padding: 10px 14px; font-size: 0.85rem; }
+    .btn-gold { background: var(--accent-gold); color: #000; padding: 10px 14px; font-size: 0.85rem; }
+    .btn-dark { background: #262630; color: var(--text-main); padding: 10px 14px; font-size: 0.85rem; }
+
+    .discord-banner {
+      margin-top: 16px;
+      background: #141726;
+      border: 1px solid #2d3459;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .discord-banner a {
+      color: #8ea1e1;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--accent-green);
+      display: none;
+    }
+
+    /* ==========================================
+       SECRET ADMIN MODAL & PANEL
+       ========================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .admin-box {
+      background: #121217;
+      border: 2px solid var(--accent-red);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .admin-section {
+      background: #181820;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .admin-section h3 {
+      font-size: 0.95rem;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .winner-display {
+      margin-top: 10px;
+      padding: 10px;
+      background: #0d1f14;
+      border: 1px solid var(--accent-green);
+      border-radius: 6px;
+      color: var(--accent-green);
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
+
+    .crew-list {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .crew-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #101015;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Live Clearance Auction / Giveaway Banner -->
+    <div class="event-banner" id="liveEventBanner">
+      <div class="event-tag" id="bannerTag">LIVE CLEARANCE AUCTION</div>
+      <div style="font-weight: 700; font-size: 1.05rem;" id="bannerTitle">100-Bullet Clearance Drop!</div>
+      <div style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;" id="bannerDetails">
+        Starting bid: 1.50 SAR during Lunch Break. Keep voices low!
+      </div>
+    </div>
+
+    <!-- Top Live Status -->
+    <div class="status-bar">
+      <div><span class="pulse-dot"></span><strong>STOCK IN HAND: <span id="topStockCount">40</span> BULLETS</strong></div>
+      <div style="color: var(--accent-red); font-weight: 700;">ORG: DYNACRAFT</div>
+    </div>
+
+    <!-- Header (Click 10 times to unlock Admin Panel) -->
+    <header>
+      <h1 id="secretLogo">DYNA<span>CRAFT</span> SUPPLY</h1>
+      <p>Official classroom ammo drop. Zero wait. Reserve before the next auction.</p>
+    </header>
+
+    <!-- 100-Pack Goal Bar -->
+    <div class="goal-box">
+      <div class="goal-header">
+        <span>Current Stash: <span id="barStockCount">40</span> / 100 Bullets</span>
+        <span>100-Pack Drop Target: 2.00 SAR</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Bundle Cards -->
+    <div class="bundles">
+      <div class="bundle-card" onclick="selectBundle(this, 'Starter Pack (20 Bullets)', 0.50)">
+        <div class="bundle-title">Starter Pack</div>
+        <div class="bundle-qty">10 Folded Bullets</div>
+        <div class="bundle-price">50 Halalas</div>
+      </div>
+
+      <div class="bundle-card selected" onclick="selectBundle(this, 'Current Stash (40 Bullets)', 1.00)">
+        <span class="badge">Ready Now</span>
+        <div class="bundle-title">Epic Pack</div>
+        <div class="bundle-qty">40 Folded Bullets</div>
+        <div class="bundle-price">1.00 SAR</div>
+      </div>
+
+      <div class="bundle-card" onclick="selectBundle(this, 'Wholesale Box (100 Bullets)', 2.00)">
+        <span class="badge">Pre-Order</span>
+        <div class="bundle-title">Wholesale Box</div>
+        <div class="bundle-qty">100 Folded Bullets</div>
+        <div class="bundle-price">2.00 SAR</div>
+      </div>
+
+
+      <div class="bundle-card" onclick="selectBundle(this, 'Value Pack (75 Bullets)', 0.5)">
+        <span class="badge">Popular</span>
+        <div class="bundle-title">Value Pack</div>
+        <div class="bundle-qty">75 Folded Bullets</div>
+        <div class="bundle-price">50 Halalas</div>
+      </div>      
+      
+      <div class="bundle-card" onclick="selectBundle(this, 'DIY Starter Strips (100 strips)',1.00)">
+        <span class="badge">reasonable..</span>
+        <div class="bundle-title">DIY Starter strips</div>
+        <div class="bundle-qty">100 unfolded strips</div>
+        <div class="bundle-price">  1.00 SAR</div>
+      </div> 
+      
+      <div class="bundle-card" onclick="selectBundle(this, 'Lite Pack Premade (10 bullets)', 0.25)">
+        <span class="badge">reasonable..</span>
+        <div class="bundle-title">Lite Pack Premade</div>
+        <div class="bundle-qty">10 Folded Bullets</div>
+        <div class="bundle-price">  25 Halalas</div>
+      </div>
+
+      <div class="bundle-card" onclick="selectBundle(this, 'MEGA Pack (200 Bullets)', 3.00)">
+        <span class="badge">HIGH VALUE!</span>
+        <div class="bundle-title">Mega Pack</div>
+        <div class="bundle-qty">200 Folded Bullets</div>
+        <div class="bundle-price">2.50 SAR</div>
+      </div>
+
+    </div>
+
+    
+
+    
+
+    <!-- ==========================================
+         SECTION 1: BUY BULLETS (ORDER FORM)
+         ========================================== -->
+    <div class="panel">
+      <h2>Lock In Your Order</h2>
+
+      <div class="form-group">
+        <label for="buyerName">Your Name or Class Nickname</label>
+        <input type="text" id="buyerName" placeholder="e.g., Ali / Sniper_07" required />
+      </div>
+
+      <div class="form-group">
+        <label for="pickupTime">Handoff Window</label>
+        <select id="pickupTime">
+          <option value="Morning Break">Morning Break</option>
+          <option value="Lunch Break">Lunch Break</option>
+          <option value="Free Period / Teacher Out">Free Period / When Teacher Steps Out</option>
+          <option value="After School">After School</option>
+          <option value="Second Break">Second Break</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="paymentType">Cash Status</label>
+        <select id="paymentType" onchange="togglePoolBox()">
+          <option value="Exact Cash in Hand">Exact Cash / Halalas in Hand</option>
+          <option value="Pooling with Friends">Splitting / Pooling with Friends</option>
+        </select>
+      </div>
+
+      <!-- Dynamic Friend Pooling Calculator -->
+      <div class="pool-box" id="poolBox">
+        <div class="row-2">
+          <div>
+            <label for="poolCount">How many people splitting?</label>
+            <input type="number" id="poolCount" min="2" max="10" value="2" oninput="updateSplitMath()" />
+          </div>
+          <div>
+            <label for="poolNames">Teammates' Names</label>
+            <input type="text" id="poolNames" placeholder="e.g., Omar, Zaid" />
+          </div>
+        </div>
+        <div class="split-result" id="splitMathText">Split: 0.50 SAR (50 Halalas) per person</div>
+      </div>
+
+      <div class="btn-grid">
+        <button class="btn-whatsapp" onclick="orderViaWhatsApp()">Order via WhatsApp</button>
+        <button class="btn-discord-order" onclick="orderViaDiscord()">Send Order to Discord</button>
+      </div>
+
+      <div class="status-msg" id="orderStatusMsg"></div>
+    </div>
+
+    <!-- ==========================================
+         SECTION 2: TEAM UP WITH DYNACRAFT (CREW JOIN)
+         ========================================== -->
+    <div class="panel dynacraft-panel">
+      <h2>
+        <span>⚡ TEAM UP // CODE NAME: <span style="color: var(--accent-red);">DYNACRAFT</span></span>
+      </h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+        Want to craft and sell bullets with us? Join the official DynaCraft supply squad.
+      </p>
+
+      <!-- Official Terms Cards -->
+      <div class="perks-grid">
+        <div class="perk-item">
+          <div class="perk-label">Entry Fee</div>
+          <div class="perk-val gold">2.00 SAR</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">One-time joining fee</div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-label">Your Earnings</div>
+          <div class="perk-val">10% Cut</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">On self-made bullets only</div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-label">Ownership Rule</div>
+          <div class="perk-val red">DYNACRAFT</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">100% org property</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="partnerName">Your Name</label>
+        <input type="text" id="partnerName" placeholder="Enter your name to apply" />
+      </div>
+
+      <div class="form-group">
+        <label for="partnerRole">How will you help?</label>
+        <select id="partnerRole">
+          <option value="Crafter + Seller (10% on self-made bullets)">Crafter + Seller (Fold & sell bullets — 10% cut on self-made)</option>
+          <option value="Crafter Only (10% on self-made bullets)">Crafter Only (Fold bullets at home/break — 10% cut)</option>
+        </select>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="agreeTerms" />
+        <label for="agreeTerms" style="margin: 0; color: var(--text-main); cursor: pointer;">
+          I agree to pay the <strong>2.00 SAR joining fee</strong>, earn <strong>10% strictly from bullets I craft myself</strong>, and confirm that <strong>all bullets belong exclusively to DynaCraft</strong>.
+        </label>
+      </div>
+
+      <div class="btn-grid">
+        <button class="btn-whatsapp" onclick="applyCrewWhatsApp()">Join via WhatsApp (2 SAR)</button>
+        <button class="btn-discord-order" onclick="applyCrewDiscord()">Apply via Discord (2 SAR)</button>
+      </div>
+
+      <div class="status-msg" id="crewStatusMsg"></div>
+
+      <!-- Discord Server Invite -->
+      <div class="discord-banner">
+        Want live pings for clearance auctions & giveaways? 
+        <a id="discordInviteEl" href="YOUR_DISCORD_INVITE_LINK_HERE" target="_blank">Join the DynaCraft Discord Server &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       LOCK SCREEN MODAL (10 Clicks on Logo)
+       ========================================== -->
+  <div class="modal-overlay" id="lockModal">
+    <div class="admin-box" style="max-width: 360px; text-align: center;">
+      <h2 style="color: var(--accent-red); margin-bottom: 8px;">🔒 DYNACRAFT LOCK</h2>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">Enter Commander PIN to unlock controls.</p>
+      <input type="password" id="adminPinInput" placeholder="Enter PIN" style="text-align: center; letter-spacing: 6px; font-size: 1.2rem; margin-bottom: 14px;" />
+      <div class="row-2">
+        <button class="btn-dark" onclick="closeModals()">Cancel</button>
+        <button class="btn-admin" onclick="verifyPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       COMMANDER ADMIN PANEL
+       ========================================== -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="admin-box">
+      <div class="admin-header">
+        <h2>⚡ DYNACRAFT COMMANDER</h2>
+        <button class="btn-dark" onclick="closeModals()">Close</button>
+      </div>
+
+      <!-- 1. Stock & Clearance Drop Manager -->
+      <div class="admin-section">
+        <h3>1. Live Inventory & Clearance Drop</h3>
+        <div class="form-group">
+          <label>Update Bullets in Stock (0 - 100+)</label>
+          <div class="row-2">
+            <input type="number" id="adminStockInput" value="40" />
+            <button class="btn-admin" onclick="saveStock()">Update Stock Bar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Live Auction / Clearance Drop Controller -->
+      <div class="admin-section">
+        <h3>2. Host Live Clearance Auction / Drop</h3>
+        <div class="form-group">
+          <label>Event Type</label>
+          <select id="adminEventType">
+            <option value="LIVE CLEARANCE AUCTION">Live Clearance Auction</option>
+            <option value="FLASH BULLET DROP">Flash Bullet Drop</option>
+            <option value="LIVE GIVEAWAY">Live Giveaway</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Headline</label>
+          <input type="text" id="adminEventTitle" placeholder="100-Bullet DynaCraft Clearance Auction!" />
+        </div>
+        <div class="form-group">
+          <label>Rules / Starting Bid / Handoff Time</label>
+          <input type="text" id="adminEventDetails" placeholder="Starting bid 1.50 SAR. Cash in hand only!" />
+        </div>
+        <div class="row-2">
+          <button class="btn-gold" onclick="launchLiveEvent(true)">Launch + Ping Discord</button>
+          <button class="btn-dark" onclick="hideLiveEvent()">End / Hide Banner</button>
+        </div>
+      </div>
+
+      <!-- 3. DynaCraft Crew & 10% Commission Calculator -->
+      <div class="admin-section">
+        <h3>3. DynaCraft Crew & 10% Payout Calculator</h3>
+        <div class="row-2" style="margin-bottom: 10px;">
+          <div>
+            <label>Partner Name</label>
+            <input type="text" id="crewMemberName" placeholder="e.g., Omar" />
+          </div>
+          <div>
+            <label>Self-Made Sales (SAR)</label>
+            <input type="number" step="0.25" id="crewSalesSar" placeholder="e.g., 2.00" oninput="calcPartnerCut()" />
+          </div>
+        </div>
+        <div id="partnerCutPreview" style="color: var(--accent-green); font-size: 0.85rem; margin-bottom: 10px;">
+          10% Partner Cut: 0 Halalas (DynaCraft keeps 90%)
+        </div>
+        <button class="btn-admin" style="width: 100%;" onclick="addCrewRecord()">Log Partner & 2 SAR Fee Paid</button>
+        <div class="crew-list" id="crewListContainer"></div>
+      </div>
+
+      <!-- 4. Giveaway Winner Spinner -->
+      <div class="admin-section">
+        <h3>4. Instant Giveaway Winner Picker</h3>
+        <div class="form-group">
+          <label>Prize (e.g., 15 Free DynaCraft Bullets)</label>
+          <input type="text" id="giveawayPrize" value="15 Free DynaCraft Bullets" />
+        </div>
+        <div class="form-group">
+          <label>Classmates Entered (comma separated)</label>
+          <textarea id="giveawayNames" rows="2" placeholder="Ali, Omar, Zaid, Hassan, Bilal"></textarea>
+        </div>
+        <div class="row-2">
+          <button class="btn-admin" onclick="pickGiveawayWinner(false)">Pick Random Winner</button>
+          <button class="btn-discord-order" onclick="pickGiveawayWinner(true)">Pick + Post to Discord</button>
+        </div>
+        <div class="winner-display" id="winnerDisplay"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION (EDIT THESE 3 LINES)
+    // ==========================================
+    const WHATSAPP_NUMBER = "966580983230"; 
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1578285362701271223/Umic5JHdxNYoPIGaRIuv60ZFe3icUh_x-FLKOwGw7eu-wgAbKbVLgszEs_cq1zYL_uG5"; 
+    const DISCORD_INVITE_LINK = "https:/discord.gg/zY3eNdRcAD"; 
+    const ADMIN_PIN = "123456";
+    // ==========================================
+
+    let selectedBundle = "Current Stash (40 Bullets)";
+    let selectedPriceNum = 1.00;
+    let logoClicks = 0;
+    let clickTimer = null;
+
+    document.getElementById("discordInviteEl").href = DISCORD_INVITE_LINK;
+
+    window.onload = () => {
+      const savedStock = localStorage.getItem("dynacraft_stock") || 40;
+      applyStockUI(savedStock);
+      document.getElementById("adminStockInput").value = savedStock;
+
+      const savedEvent = JSON.parse(localStorage.getItem("dynacraft_event") || "null");
+      if (savedEvent && savedEvent.active) {
+        showEventBanner(savedEvent.type, savedEvent.title, savedEvent.details);
+      }
+
+      renderCrewList();
+    };
+
+    // ==========================================
+    // SECRET 10-CLICK LOGO LOCK LOGIC
+    // ==========================================
+    document.getElementById("secretLogo").addEventListener("click", () => {
+      logoClicks++;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => { logoClicks = 0; }, 2000);
+
+      if (logoClicks >= 10) {
+        logoClicks = 0;
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("lockModal").style.display = "flex";
+        document.getElementById("adminPinInput").focus();
+      }
+    });
+
+    function verifyPin() {
+      const entered = document.getElementById("adminPinInput").value;
+      if (entered === ADMIN_PIN) {
+        document.getElementById("lockModal").style.display = "none";
+        document.getElementById("adminModal").style.display = "flex";
+      } else {
+        alert("Wrong PIN!");
+        document.getElementById("adminPinInput").value = "";
+      }
+    }
+
+    function closeModals() {
+      document.getElementById("lockModal").style.display = "none";
+      document.getElementById("adminModal").style.display = "none";
+    }
+
+    // ==========================================
+    // ADMIN PANEL CONTROLS
+    // ==========================================
+    function saveStock() {
+      const val = parseInt(document.getElementById("adminStockInput").value) || 0;
+      localStorage.setItem("dynacraft_stock", val);
+      applyStockUI(val);
+      alert(`DynaCraft stock updated to ${val} bullets!`);
+    }
+
+    function applyStockUI(count) {
+      document.getElementById("topStockCount").textContent = count;
+      document.getElementById("barStockCount").textContent = count;
+      const pct = Math.min((count / 100) * 100, 100);
+      document.getElementById("progress-bar").style.width = pct + "%";
+    }
+
+    function showEventBanner(type, title, details) {
+      document.getElementById("bannerTag").textContent = type;
+      document.getElementById("bannerTitle").textContent = title;
+      document.getElementById("bannerDetails").textContent = details;
+      document.getElementById("liveEventBanner").style.display = "block";
+    }
+
+    async function launchLiveEvent(pingDiscord) {
+      const type = document.getElementById("adminEventType").value;
+      const title = document.getElementById("adminEventTitle").value.trim() || "DynaCraft Clearance Auction!";
+      const details = document.getElementById("adminEventDetails").value.trim() || "Meet during break. Cash up front!";
+
+      localStorage.setItem("dynacraft_event", JSON.stringify({ active: true, type, title, details }));
+      showEventBanner(type, title, details);
+
+      if (pingDiscord && DISCORD_WEBHOOK_URL !== "YOUR_DISCORD_WEBHOOK_URL_HERE") {
+        await sendDiscordEmbed({
+          title: `🚨 [DYNACRAFT] ${type}: ${title}`,
+          description: details,
+          color: 16760331
+        });
+      }
+      alert("Live Event Banner is now active!");
+    }
+
+    function hideLiveEvent() {
+      localStorage.removeItem("dynacraft_event");
+      document.getElementById("liveEventBanner").style.display = "none";
+      alert("Event banner hidden.");
+    }
+
+    // Crew & 10% Commission Manager
+    function calcPartnerCut() {
+      const sales = parseFloat(document.getElementById("crewSalesSar").value) || 0;
+      const cut = sales * 0.10;
+      const ownerKeep = sales - cut;
+      document.getElementById("partnerCutPreview").textContent = 
+        `10% Partner Cut: ${formatSar(cut)} | DynaCraft Keeps: ${formatSar(ownerKeep)}`;
+    }
+
+    function addCrewRecord() {
+      const name = document.getElementById("crewMemberName").value.trim();
+      const sales = parseFloat(document.getElementById("crewSalesSar").value) || 0;
+      if (!name) {
+        alert("Enter partner name!");
+        return;
+      }
+
+      const crew = JSON.parse(localStorage.getItem("dynacraft_crew") || "[]");
+      crew.push({ name, sales, cut: sales * 0.10 });
+      localStorage.setItem("dynacraft_crew", JSON.stringify(crew));
+
+      document.getElementById("crewMemberName").value = "";
+      document.getElementById("crewSalesSar").value = "";
+      calcPartnerCut();
+      renderCrewList();
+    }
+
+    function removeCrewRecord(index) {
+      const crew = JSON.parse(localStorage.getItem("dynacraft_crew") || "[]");
+      crew.splice(index, 1);
+      localStorage.setItem("dynacraft_crew", JSON.stringify(crew));
+      renderCrewList();
+    }
+
+    function renderCrewList() {
+      const crew = JSON.parse(localStorage.getItem("dynacraft_crew") || "[]");
+      const container = document.getElementById("crewListContainer");
+      if (crew.length === 0) {
+        container.innerHTML = "<div style='margin-top:8px;'>No active DynaCraft partners logged yet.</div>";
+        return;
+      }
+
+      container.innerHTML = crew.map((member, idx) => `
+        <div class="crew-item">
+          <div>
+            <strong>${member.name}</strong> (2 SAR Fee Paid) • Self-Made Sales: ${formatSar(member.sales)} &rarr; 
+            <span style="color: var(--accent-green);">10% Cut: ${formatSar(member.cut)}</span>
+          </div>
+          <button class="btn-dark" style="padding: 4px 8px; font-size: 0.75rem;" onclick="removeCrewRecord(${idx})">X</button>
+        </div>
+      `).join("");
+    }
+
+    async function pickGiveawayWinner(postToDiscord) {
+      const raw = document.getElementById("giveawayNames").value;
+      const prize = document.getElementById("giveawayPrize").value.trim() || "Free DynaCraft Ammo";
+      const list = raw.split(",").map(n => n.trim()).filter(n => n.length > 0);
+
+      if (list.length < 2) {
+        alert("Enter at least 2 names separated by commas!");
+        return;
+      }
+
+      const winner = list[Math.floor(Math.random() * list.length)];
+      const display = document.getElementById("winnerDisplay");
+      display.style.display = "block";
+      display.textContent = `🏆 WINNER: ${winner} (${prize})`;
+
+      if (postToDiscord && DISCORD_WEBHOOK_URL !== "YOUR_DISCORD_WEBHOOK_URL_HERE") {
+        await sendDiscordEmbed({
+          title: "🎉 DYNACRAFT GIVEAWAY WINNER!",
+          description: `**Winner:** ${winner}\n**Prize:** ${prize}\n*Claim your stash at break!*`,
+          color: 65398
+        });
+      }
+    }
+
+    // ==========================================
+    // STOREFRONT & FRIEND POOLING LOGIC
+    // ==========================================
+    function formatSar(num) {
+      return num < 1 ? `${Math.round(num * 100)} Halalas` : `${num.toFixed(2)} SAR`;
+    }
+
+    function selectBundle(cardElement, bundleName, priceNum) {
+      document.querySelectorAll(".bundle-card").forEach(c => c.classList.remove("selected"));
+      cardElement.classList.add("selected");
+      selectedBundle = bundleName;
+      selectedPriceNum = priceNum;
+      updateSplitMath();
+    }
+
+    function togglePoolBox() {
+      const mode = document.getElementById("paymentType").value;
+      document.getElementById("poolBox").style.display = (mode === "Pooling with Friends") ? "block" : "none";
+      updateSplitMath();
+    }
+
+    function updateSplitMath() {
+      const people = Math.max(2, parseInt(document.getElementById("poolCount").value) || 2);
+      const each = selectedPriceNum / people;
+      document.getElementById("splitMathText").textContent = 
+        `Split (${people} people): ${formatSar(each)} per person`;
+    }
+
+    function getOrderDetails() {
+      const name = document.getElementById("buyerName").value.trim();
+      const pickup = document.getElementById("pickupTime").value;
+      const payment = document.getElementById("paymentType").value;
+
+      if (!name) {
+        alert("Enter your name or nickname first!");
+        return null;
+      }
+
+      let paymentDetail = payment;
+      if (payment === "Pooling with Friends") {
+        const people = Math.max(2, parseInt(document.getElementById("poolCount").value) || 2);
+        const friends = document.getElementById("poolNames").value.trim() || "Not listed";
+        const each = formatSar(selectedPriceNum / people);
+        paymentDetail = `Pooling (${people} people @ ${each} each) | Friends: ${friends}`;
+      }
+
+      return {
+        name,
+        pickup,
+        paymentDetail,
+        bundle: selectedBundle,
+        price: formatSar(selectedPriceNum)
+      };
+    }
+
+    function orderViaWhatsApp() {
+      const order = getOrderDetails();
+      if (!order) return;
+
+      const message = 
+        `*NEW DYNACRAFT ORDER*\n` +
+        `• *Buyer:* ${order.name}\n` +
+        `• *Bundle:* ${order.bundle}\n` +
+        `• *Total:* ${order.price}\n` +
+        `• *Handoff:* ${order.pickup}\n` +
+        `• *Payment:* ${order.paymentDetail}`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    async function orderViaDiscord() {
+      const order = getOrderDetails();
+      if (!order) return;
+
+      const statusEl = document.getElementById("orderStatusMsg");
+      if (DISCORD_WEBHOOK_URL === "YOUR_DISCORD_WEBHOOK_URL_HERE") {
+        alert("Paste your Discord Webhook URL in the code first!");
+        return;
+      }
+
+      statusEl.style.display = "block";
+      statusEl.style.color = "#9a9aa6";
+      statusEl.textContent = "Sending order to DynaCraft Discord...";
+
+      const ok = await sendDiscordEmbed({
+        title: "📦 New DynaCraft Bullet Order!",
+        color: 16722507,
+        fields: [
+          { name: "Buyer", value: order.name, inline: true },
+          { name: "Bundle", value: order.bundle, inline: true },
+          { name: "Total", value: order.price, inline: true },
+          { name: "Pickup Window", value: order.pickup, inline: true },
+          { name: "Payment", value: order.paymentDetail, inline: false }
+        ]
+      });
+
+      if (ok) {
+        statusEl.style.color = "#00e676";
+        statusEl.textContent = `Order locked in for ${order.name}! Bring ${order.price} at ${order.pickup}.`;
+      } else {
+        statusEl.style.color = "#ff2a4b";
+        statusEl.textContent = "Could not reach Discord. Use the WhatsApp button instead!";
+      }
+    }
+
+    // ==========================================
+    // DYNACRAFT PARTNER APPLICATION LOGIC
+    // ==========================================
+    function getCrewApplication() {
+      const name = document.getElementById("partnerName").value.trim();
+      const role = document.getElementById("partnerRole").value;
+      const agreed = document.getElementById("agreeTerms").checked;
+
+      if (!name) {
+        alert("Enter your name to apply for DynaCraft!");
+        return null;
+      }
+      if (!agreed) {
+        alert("You must agree to the 2.00 SAR joining fee, 10% self-made cut, and DynaCraft ownership rules!");
+        return null;
+      }
+
+      return { name, role };
+    }
+
+    function applyCrewWhatsApp() {
+      const app = getCrewApplication();
+      if (!app) return;
+
+      const message = 
+        `*DYNACRAFT CREW APPLICATION*\n` +
+        `• *Applicant:* ${app.name}\n` +
+        `• *Role:* ${app.role}\n` +
+        `• *Joining Fee:* 2.00 SAR (Ready to pay)\n` +
+        `• *Terms:* 10% cut on self-made bullets only. All inventory owned by DynaCraft.`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    async function applyCrewDiscord() {
+      const app = getCrewApplication();
+      if (!app) return;
+
+      const statusEl = document.getElementById("crewStatusMsg");
+      if (DISCORD_WEBHOOK_URL === "YOUR_DISCORD_WEBHOOK_URL_HERE") {
+        alert("Paste your Discord Webhook URL in the code first!");
+        return;
+      }
+
+      statusEl.style.display = "block";
+      statusEl.style.color = "#9a9aa6";
+      statusEl.textContent = "Sending application to DynaCraft HQ...";
+
+      const ok = await sendDiscordEmbed({
+        title: "⚡ New DynaCraft Crew Application!",
+        color: 16760331,
+        fields: [
+          { name: "Applicant", value: app.name, inline: true },
+          { name: "Joining Fee", value: "2.00 SAR", inline: true },
+          { name: "Role", value: app.role, inline: false },
+          { name: "Contract Agreed", value: "10% cut (self-made only) • 100% DynaCraft ownership", inline: false }
+        ]
+      });
+
+      if (ok) {
+        statusEl.style.color = "#00e676";
+        statusEl.textContent = `Application sent! Bring your 2.00 SAR joining fee at break to activate your DynaCraft spot.`;
+      } else {
+        statusEl.style.color = "#ff2a4b";
+        statusEl.textContent = "Could not reach Discord. Apply via WhatsApp instead!";
+      }
+    }
+
+    async function sendDiscordEmbed(embedObj) {
+      try {
+        embedObj.footer = { text: "Code Name: DynaCraft • All Bullets Property of DynaCraft" };
+        embedObj.timestamp = new Date().toISOString();
+
+        const res = await fetch(DISCORD_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "DynaCraft Supply Bot", embeds: [embedObj] })
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+  </script>
+</body>
+</html>
